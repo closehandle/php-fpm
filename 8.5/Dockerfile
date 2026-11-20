@@ -12,7 +12,7 @@ RUN apt update && \
     apt install php8.5 php8.5-bcmath php8.5-cli php8.5-common php8.5-curl php8.5-fpm php8.5-gd php8.5-gmp php8.5-imagick php8.5-imap php8.5-intl php8.5-mbstring php8.5-mysql php8.5-soap php8.5-xml php8.5-xmlrpc php8.5-zip -y && \
     rm -fr /var/lib/apt/lists/*
 
-ADD https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64_beta.tar.gz /ioncube_loaders_lin_x86-64.tar.gz
+ADD https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz /ioncube_loaders_lin_x86-64.tar.gz
 RUN tar xf ioncube_loaders_lin_x86-64.tar.gz && rm -f ioncube_loaders_lin_x86-64.tar.gz && mv -f ioncube/ioncube_loader_lin_8.5.so /usr/lib/php/20250925/ioncube_loader.so && rm -fr ioncube && \
     echo 'zend_extension = ioncube_loader.so' > /etc/php/8.5/mods-available/ioncube.ini && \
     ln -fs /etc/php/8.5/mods-available/ioncube.ini /etc/php/8.5/cli/conf.d/00-ioncube.ini && \
