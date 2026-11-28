@@ -1,0 +1,52 @@
+FROM debian:latest
+
+RUN apt update && \
+    apt full-upgrade -y && \
+    apt autoremove --purge -y && \
+    apt install ca-certificates lsb-release curl -y && \
+    curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb && \
+    dpkg -i /tmp/debsuryorg-archive-keyring.deb && \
+    rm -f /tmp/debsuryorg-archive-keyring.deb && \
+    echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list && \
+    apt update && \
+    apt install php8.6 php8.6-bcmath php8.6-cli php8.6-common php8.6-curl php8.6-fpm php8.6-gd php8.6-gmp php8.6-imagick php8.6-imap php8.6-intl php8.6-mbstring php8.6-mysql php8.6-soap php8.6-xml php8.6-xmlrpc php8.6-zip -y && \
+    rm -fr /var/lib/apt/lists/*
+
+ADD docker-entrypoint.sh /usr/bin/docker-entrypoint.sh
+ADD docker.conf /etc/php/8.6/fpm/pool.d/docker.conf
+RUN sed -E -i 's|^;?date.timezone ?= ?.*|date.timezone = Asia/Shanghai|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?post_max_size ?= ?.*|post_max_size = 100M|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?upload_max_filesize ?= ?.*|upload_max_filesize = 100M|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?max_execution_time ?= ?.*|max_execution_time = 120|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?max_input_time ?= ?.*|max_input_time = 30|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?memory_limit ?= ?.*|memory_limit = 512M|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?mysqli.max_persistent ?= ?.*|mysqli.max_persistent = 8|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?mysqli.reconnect ?= ?.*|mysqli.reconnect = On|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?short_open_tag ?= ?.*|short_open_tag = Off|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?expose_php ?= ?.*|expose_php = Off|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?opcache.enable ?= ?.*|opcache.enable = 1|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?opcache.memory_consumption ?= ?.*|opcache.memory_consumption = 512|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?opcache.interned_strings_buffer ?= ?.*|opcache.interned_strings_buffer = 128|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?opcache.max_accelerated_files ?= ?.*|opcache.max_accelerated_files = 1000000|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?opcache.validate_timestamps ?= ?.*|opcache.validate_timestamps = 0|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.save_path ?= ?.*|session.save_path = /tmp|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.cookie_lifetime ?= ?.*|session.cookie_lifetime = 1800|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.gc_probability ?= ?.*|session.gc_probability = 1|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.gc_divisor ?= ?.*|session.gc_divisor = 1000|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.gc_maxlifetime ?= ?.*|session.gc_maxlifetime = 1800|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.use_strict_mode ?= ?.*|session.use_strict_mode = 1|g' /etc/php/8.6/*/php.ini && \
+    sed -E -i 's|^;?session.upload_progress.enabled ?= ?.*|session.upload_progress.enabled = Off|g' /etc/php/8.6/*/php.ini
+
+FROM scratch
+COPY --from=0 / /
+
+ENV FPM_BIND=0.0.0.0
+ENV FPM_PORT=9000
+
+ENV FPM_START_SERVERS=8
+ENV FPM_MIN_SPARE_SERVERS=8
+ENV FPM_MAX_SPARE_SERVERS=128
+ENV FPM_CHILDREN=128
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD []
